@@ -6,6 +6,7 @@ use App\Models\Comic;
 use App\Models\Genre;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ComicController extends Controller
 {
@@ -32,13 +33,10 @@ class ComicController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'       => 'required|max:100',
-            'author'      => 'required|max:100',
-            'year'        => 'required|digits:4|integer|min:1000|max:' . date('Y'),
-            'price'       => 'required|numeric|min:0',
-            'genre_id'    => 'required|exists:genres,id', 
-            'is_featured' => 'sometimes|boolean',
-        ]);
+    'name'     => 'required|string|max:100',
+    'email'    => 'required|email|max:255|unique:users,email',
+    'password' => 'required|min:8|confirmed',
+]);
 
         $validated['is_featured'] = $request->boolean('is_featured');
 

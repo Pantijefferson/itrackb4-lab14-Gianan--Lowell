@@ -6,8 +6,7 @@
 
 <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
     <div class="container-fluid">
-        <!-- Pinalitan ang route('home') ng route('comics.index') -->
-        <a class="navbar-brand" href="{{ route('comics.index') }}">ComicVault</a>
+        <a class="navbar-brand" href="{{ route('home') }}">ComicVault</a>
 
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse" data-bs-target="#mainNav">
@@ -15,16 +14,42 @@
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
+            {{-- Left side --}}
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <!-- Pinalitan din dito para maging active kapag nasa comics index -->
-                    <a class="nav-link {{ request()->routeIs('comics.index') ? 'active' : '' }}"
-                       href="{{ route('comics.index') }}">Home</a>
+                    <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
+                       href="{{ route('home') }}">Home</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('comics.*') ? 'active' : '' }}"
                        href="{{ route('comics.index') }}">Comics</a>
                 </li>
+            </ul>
+
+            {{-- Right side --}}
+            <ul class="navbar-nav ms-auto">
+                @guest
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}"
+                           href="{{ route('login') }}">Log in</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}"
+                           href="{{ route('register') }}">Register</a>
+                    </li>
+                @endguest
+
+                @auth
+                    <li class="nav-item">
+                        <span class="nav-link">{{ Auth::user()->name }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                            @csrf
+                            <button class="nav-link btn btn-link">Log out</button>
+                        </form>
+                    </li>
+                @endauth
             </ul>
         </div>
     </div>
