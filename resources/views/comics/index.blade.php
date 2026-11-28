@@ -4,23 +4,21 @@
 
 @section('content')
 
-    <h2 class="mb-3">List of Recommendations</h2>
+    <h1>List of Recommendations</h1>
 
-    <!-- Success Message Alert -->
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <!-- Add Comic Button (Visible only when signed in) -->
-    @auth
+    <!-- Add Comic Button (admin only via policy) -->
+    @can('create', App\Models\Comic::class)
         <div class="mb-3">
             <a href="{{ route('comics.create') }}" class="btn btn-primary">
                 + Add Comic
             </a>
         </div>
-    @endauth
+    @endcan
+
+    <!-- Read-only notice for visitors who cannot create comics -->
+    @cannot('create', App\Models\Comic::class)
+        <p class="text-muted small">You are viewing this list in read-only mode.</p>
+    @endcannot
 
     <!-- Part H & I: Search, Filter & Sort Form -->
     <form method="GET" action="{{ route('comics.index') }}" class="row g-2 mb-4">
@@ -75,9 +73,9 @@
                 <th>Year</th>
                 <th>Genre</th>
                 <th>Price</th>
-                @auth
+                @if ($comics->contains(fn ($c) => auth()->user()?->can('update', $c) || auth()->user()?->can('delete', $c)))
                     <th style="width: 150px;">Actions</th>
-                @endauth
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -90,32 +88,32 @@
                     </td>
                     <td>{{ $comic->author }}</td>
                     <td>{{ $comic->year }}</td>
-                    <td>
-                        {{ $comic->genre->name ?? 'N/A' }}
-                    </td>
+                    <td>{{ $comic->genre->name ?? 'N/A' }}</td>
                     <td>${{ number_format($comic->price, 2) }}</td>
 
-                    <!-- ACTIONS COLUMN WITH EDIT BUTTON & DELETE FORM (Visible only when signed in) -->
-                    @auth
+                    <!-- Actions: Edit & Delete (allowed via policy) -->
+                    @if (auth()->user()?->can('update', $comic) || auth()->user()?->can('delete', $comic))
                         <td>
                             <div class="d-flex gap-1">
-                                <!-- Edit Button -->
-                                <a href="{{ route('comics.edit', $comic) }}" class="btn btn-warning btn-sm">Edit</a>
+                                @can('update', $comic)
+                                    <a href="{{ route('comics.edit', $comic) }}" class="btn btn-warning btn-sm">Edit</a>
+                                @endcan
 
-                                <!-- Delete Form -->
-                                <form action="{{ route('comics.destroy', $comic) }}" method="POST"
-                                      onsubmit="return confirm('Delete this record?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
+                                @can('delete', $comic)
+                                    <form action="{{ route('comics.destroy', $comic) }}" method="POST"
+                                          onsubmit="return confirm('Delete this record?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
-                    @endauth
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="@auth 6 @else 5 @endauth" class="text-center">No Comics Available</td>
+                    <td colspan="{{ $comics->contains(fn ($c) => auth()->user()?->can('update', $c) || auth()->user()?->can('delete', $c)) ? 6 : 5 }}" class="text-center">No Comics Available</td>
                 </tr>
             @endforelse
         </tbody>
